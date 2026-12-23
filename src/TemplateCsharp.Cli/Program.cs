@@ -23,6 +23,14 @@ internal static class Program
             Description = "Who to greet",
             DefaultValueFactory = _ => "world",
         };
+        var options = args.TakeWhile(argument => argument != "--").Where(argument => argument.Length > 1 && argument.StartsWith('-')).ToHashSet();
+        name.Validators.Add(result =>
+        {
+            foreach (var token in result.Tokens.Where(token => options.Contains(token.Value)))
+            {
+                result.AddError($"Unrecognized option '{token.Value}'.");
+            }
+        });
         var command = new RootCommand(Description) { name };
         command.SetAction(result => result.InvocationConfiguration.Output.WriteLine(Greeter.Greet(result.GetRequiredValue(name))));
 

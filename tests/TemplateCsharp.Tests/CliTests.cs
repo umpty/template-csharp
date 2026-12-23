@@ -10,6 +10,7 @@ public sealed class CliTests
     [Theory]
     [InlineData("hello, world")]
     [InlineData("hello, umpty", "umpty")]
+    [InlineData("hello, --umpty", "--", "--umpty")]
     public async Task PrintsGreeting(string expected, params string[] args)
     {
         var (exitCode, output, error) = await RunAsync(args);
@@ -31,10 +32,12 @@ public sealed class CliTests
         Assert.Empty(error);
     }
 
-    [Fact]
-    public async Task RejectsUnknownOption()
+    [Theory]
+    [InlineData("--unknown")]
+    [InlineData("umpty", "--unknown")]
+    public async Task RejectsUnknownOption(params string[] args)
     {
-        var (exitCode, output, error) = await RunAsync("umpty", "--unknown");
+        var (exitCode, output, error) = await RunAsync(args);
 
         Assert.Equal(2, exitCode);
         Assert.Empty(output);
