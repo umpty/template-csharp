@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TemplateCsharp.Cli/TemplateCsharp.Cli.csproj" />
+    <Project Path="src/TemplateCsharp/TemplateCsharp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TemplateCsharp.Tests/TemplateCsharp.Tests.csproj" />
+  </Folder>
+</Solution>

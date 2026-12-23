@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "ReferenceTrimmer": {
+        "type": "Direct",
+        "requested": "[3.5.14, )",
+        "resolved": "3.5.14",
+        "contentHash": "cXroZ8of54y+VpoRCKdV2JJ0OyPXA/seLjiwDClK5uQ2p6I7FRHB34seug5Ka/QSthQCzadElgG7Thb831ANFw=="
+      }
+    },
+    "net10.0/linux-x64": {},
+    "net10.0/osx-arm64": {},
+    "net10.0/win-x64": {}
+  }
+}

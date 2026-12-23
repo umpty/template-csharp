@@ -1,0 +1,61 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: umpty/.github/.github/workflows/csharp.yml@main
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      - run: test "v$(dotnet msbuild Directory.Build.props -getProperty:Version)" = "$GITHUB_REF_NAME"
+      - run: dotnet pack --configuration Release -p:RestoreLockedMode=true --output dist
+      - run: |
+          name="${GITHUB_REPOSITORY#*/}"
+          for target in linux-x64 osx-arm64 win-x64; do
+            dir="$name-$GITHUB_REF_NAME-$target"
+            dotnet publish src/TemplateCsharp.Cli --configuration Release --runtime "$target" -p:RestoreLockedMode=true --output "publish/$target"
+            mkdir "$dir"
+            cp README.md LICENSE "$dir"
+            if [ "$target" = win-x64 ]; then
+              cp "publish/$target/$name.exe" "$dir"
+              zip -qr "dist/$dir.zip" "$dir"
+            else
+              cp "publish/$target/$name" "$dir"
+              tar -czf "dist/$dir.tar.gz" "$dir"
+            fi
+          done
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - id: login
+        if: ${{ vars.PUBLISH == 'true' }}
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - if: ${{ vars.PUBLISH == 'true' }}
+        run: dotnet nuget push "dist/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
