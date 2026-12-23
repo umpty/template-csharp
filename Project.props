@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Description>Starting point for umpty C# projects</Description>
+    <Authors>umpty</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/umpty/template-csharp</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/umpty/template-csharp</RepositoryUrl>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RuntimeIdentifiers>linux-x64;linux-arm64;osx-arm64;osx-x64;win-x64;win-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+</Project>

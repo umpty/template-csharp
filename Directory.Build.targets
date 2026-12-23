@@ -1,0 +1,11 @@
+<Project>
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+  <Target Name="NamePublishedCommand" AfterTargets="Publish" Condition="'$(ToolCommandName)' != '' and '$(RuntimeIdentifier)' != ''">
+    <PropertyGroup>
+      <CommandExtension Condition="$(RuntimeIdentifier.StartsWith('win'))">.exe</CommandExtension>
+    </PropertyGroup>
+    <Move SourceFiles="$(PublishDir)$(AssemblyName)$(CommandExtension)" DestinationFiles="$(PublishDir)$(ToolCommandName)$(CommandExtension)" />
+  </Target>
+</Project>

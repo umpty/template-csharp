@@ -8,10 +8,7 @@ make check
 
 runs everything CI runs: lint, tests with coverage, dependency audit. `make fmt` formats. A change is ready when `make check` passes.
 
-`make test` ends with exit code 14 when the tests pass but line coverage is below 90 percent. The report is in `TestResults`.
-
 ## Requirements
 
-- The [.NET SDK](https://dotnet.microsoft.com/download) 10; `global.json` sets the oldest accepted version
-- make
-- `make setup` restores the packages
+- make and jq
+- `make setup` installs the .NET SDK pinned in `global.json` into `.dotnet` when the machine does not have it, and the remaining tools. On Windows install that [SDK](https://dotnet.microsoft.com/download) first

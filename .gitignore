@@ -1,6 +1,8 @@
+.dotnet/
 bin/
 obj/
 dist/
+publish/
 TestResults/
 .vs/
 *.user

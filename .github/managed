@@ -1,9 +1,12 @@
 .editorconfig
 .github/dependabot.yml
+.github/licenses.jq
 .github/managed
+.github/sbom.jq
 .github/workflows/ci.yml
 .github/workflows/release.yml
-CONTRIBUTING.md
+Directory.Build.props
+Directory.Build.targets
 LICENSE
 Makefile
 global.json

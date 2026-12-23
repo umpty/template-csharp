@@ -1,8 +1,9 @@
 {
   "sdk": {
-    "version": "10.0.400",
-    "rollForward": "latestFeature",
-    "allowPrerelease": false
+    "version": "11.0.101",
+    "rollForward": "disable",
+    "paths": [".dotnet", "$host$"],
+    "errorMessage": "The .NET SDK pinned in global.json is not installed. Run make setup."
   },
   "test": {
     "runner": "Microsoft.Testing.Platform"

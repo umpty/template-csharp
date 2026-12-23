@@ -7,8 +7,17 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      all:
+      minor:
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
         patterns: ["*"]
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -16,7 +25,10 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      all:
+      minor:
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
         patterns: ["*"]
     ignore:
       - dependency-name: "umpty/*"

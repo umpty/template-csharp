@@ -1,15 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>template-csharp</AssemblyName>
-    <RootNamespace>TemplateCsharp.Cli</RootNamespace>
+    <ToolCommandName>template-csharp</ToolCommandName>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
   </PropertyGroup>
   <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
     <SelfContained>true</SelfContained>
-    <PublishSingleFile>true</PublishSingleFile>
-    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+    <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TemplateCsharp.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TemplateCsharp\TemplateCsharp.csproj" />
   </ItemGroup>

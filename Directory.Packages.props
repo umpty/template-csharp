@@ -1,13 +1,11 @@
 <Project>
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-  </PropertyGroup>
   <ItemGroup>
-    <GlobalPackageReference Include="ReferenceTrimmer" Version="3.5.14" />
+    <GlobalPackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.1" />
+    <GlobalPackageReference Include="ReferenceTrimmer" Version="3.5.13" />
   </ItemGroup>
   <ItemGroup>
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
+    <PackageVersion Include="System.CommandLine" Version="3.0.1" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>
