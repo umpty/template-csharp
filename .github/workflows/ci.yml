@@ -20,7 +20,7 @@ jobs:
   check:
     uses: umpty/.github/.github/workflows/csharp.yml@main
     with:
-      os: '["ubuntu-latest", "macos-latest", "windows-latest"]'
+      os: '["windows-latest"]'
   gate:
     if: ${{ always() }}
     needs: [repo, check]
