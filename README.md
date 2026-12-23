@@ -4,13 +4,23 @@
 
 Starting point for umpty C# projects.
 
-## Install
+## Install and update
+
+Linux and macOS:
 
 ```sh
-dotnet add package TemplateCsharp
+curl -fsSL https://raw.githubusercontent.com/umpty/install/main/install.sh | sh -s -- template-csharp
 ```
 
-The command line tool is a single file per platform, attached to each [release](https://github.com/umpty/template-csharp/releases).
+Windows:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/umpty/install/main/install.ps1))) -Name template-csharp
+```
+
+Run the same command again to update. With Homebrew: `brew install umpty/tap/template-csharp` and `brew upgrade`.
+
+As a library: `dotnet add package TemplateCsharp`. Run it again to update.
 
 ## Usage
 
