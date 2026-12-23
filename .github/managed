@@ -1,4 +1,5 @@
 .editorconfig
+.gitattributes
 .github/dependabot.yml
 .github/licenses.jq
 .github/managed
