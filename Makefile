@@ -1,6 +1,7 @@
 COVERAGE ?= 90
 SHELL := bash
-RUNTIMES ?= $(shell dotnet msbuild Project.props -getProperty:RuntimeIdentifiers | tr -d '\r' | tr ';' ' ')
+DOTNET := $(or $(wildcard .dotnet/dotnet),dotnet)
+RUNTIMES ?= $(shell $(DOTNET) msbuild Project.props -getProperty:RuntimeIdentifiers | tr -d '\r' | tr ';' ' ')
 SBOM ?= dist/template-csharp.cdx.json
 
 export DOTNET_CLI_TELEMETRY_OPTOUT := 1
@@ -13,7 +14,7 @@ export PATH := $(DOTNET_ROOT):$(PATH)
 endif
 
 projects := $(wildcard src/*/*.csproj)
-programs = $(foreach project,$(projects),$(if $(findstring Exe,$(shell dotnet msbuild $(project) -getProperty:OutputType)),$(dir $(project))))
+programs = $(foreach project,$(projects),$(if $(findstring Exe,$(shell $(DOTNET) msbuild $(project) -getProperty:OutputType)),$(dir $(project))))
 packages = $$(dotnet nuget locals global-packages --list | sed 's/^[^:]*: //; s/\r$$//')
 shipped = $(if $(1),jq -n -r --slurpfile sbom obj/template-csharp.cdx.json --arg root "$(packages)" -f .github/notices.jq $(1),true) | .github/notices.sh
 
@@ -52,6 +53,7 @@ lock:
 	dotnet restore --force-evaluate
 
 build:
+	test -n "$(RUNTIMES)"
 	rm -rf dist publish
 	mkdir dist
 	dotnet pack --configuration Release -p:RestoreLockedMode=true --output dist
@@ -70,6 +72,7 @@ sbom:
 	jq --slurpfile reviewed .github/licenses.json -f .github/sbom.jq obj/sbom.json > $(SBOM)
 
 notices:
+	test -n "$(programs)" || test ! -d publish
 	$(MAKE) sbom SBOM=obj/template-csharp.cdx.json
 	set -o pipefail; $(call shipped,$(foreach program,$(programs),$(program)obj/project.assets.json $(or $(wildcard $(program)obj/Release/*/*/*.deps.json),$(error run make build first)))) NOTICES
 
