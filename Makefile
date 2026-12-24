@@ -34,6 +34,7 @@ fmt:
 	dotnet format --no-restore --exclude-diagnostics CA2007
 
 lint:
+	git grep --untracked -nE -e '#[[:space:]]*(pragma[[:space:]]+warning|nullable)[[:space:]]+disable' --or \( -e 'SuppressMessage(Attribute)?[[:space:]]*\(' --and --not -e 'Justification[[:space:]]*=[[:space:]]*"[^"]' \) -- '*.cs'; test $$? -eq 1
 	dotnet build --configuration Release -p:RestoreLockedMode=true
 	dotnet format --verify-no-changes --no-restore
 
