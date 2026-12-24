@@ -207,7 +207,7 @@
         "type": "Project",
         "dependencies": {
           "System.CommandLine": "[3.0.1, )",
-          "TemplateCsharp": "[0.1.0, )"
+          "TemplateCsharp": "[0.1.1, )"
         }
       },
       "System.CommandLine": {
