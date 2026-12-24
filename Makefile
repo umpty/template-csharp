@@ -1,9 +1,11 @@
 COVERAGE ?= 90
+SHELL := bash
 RUNTIMES ?= $(shell dotnet msbuild Project.props -getProperty:RuntimeIdentifiers | tr -d '\r' | tr ';' ' ')
 SBOM ?= dist/template-csharp.cdx.json
 
 export DOTNET_CLI_TELEMETRY_OPTOUT := 1
 export DOTNET_NOLOGO := 1
+export PWD := $(CURDIR)
 
 ifneq ($(wildcard .dotnet/dotnet),)
 export DOTNET_ROOT := $(CURDIR)/.dotnet
@@ -11,19 +13,22 @@ export PATH := $(DOTNET_ROOT):$(PATH)
 endif
 
 projects := $(wildcard src/*/*.csproj)
+programs = $(foreach project,$(projects),$(if $(findstring Exe,$(shell dotnet msbuild $(project) -getProperty:OutputType)),$(dir $(project))))
+packages = $$(dotnet nuget locals global-packages --list | sed 's/^[^:]*: //; s/\r$$//')
+shipped = $(if $(1),jq -n -r --slurpfile sbom obj/template-csharp.cdx.json --arg root "$(packages)" -f .github/notices.jq $(1),true) | .github/notices.sh
 
-.PHONY: check setup fmt lint test audit lock build sbom
+.PHONY: check setup fmt lint test audit lock build sbom notices
 
 check: lint test audit
 
 setup:
-	dotnet --version > /dev/null 2>&1 || { mkdir -p .dotnet && curl -fsSL -o .dotnet/dotnet-install.sh https://dot.net/v1/dotnet-install.sh && bash .dotnet/dotnet-install.sh --jsonfile global.json --install-dir .dotnet --no-path; }
+	dotnet --version > /dev/null 2>&1 || .github/sdk.sh
 	PATH="$(CURDIR)/.dotnet:$$PATH" dotnet restore --locked-mode
 	PATH="$(CURDIR)/.dotnet:$$PATH" dotnet tool restore
 
 fmt:
 	dotnet restore --locked-mode
-	dotnet format --no-restore
+	dotnet format --no-restore --exclude-diagnostics CA2007
 
 lint:
 	dotnet build --configuration Release -p:RestoreLockedMode=true
@@ -40,8 +45,8 @@ test:
 audit:
 	dotnet restore --locked-mode --force -p:FailOnAudit=true
 	$(MAKE) sbom SBOM=obj/template-csharp.cdx.json
-	jq --slurpfile reviewed .github/licenses.json '.components |= map(select("\(.name)@\(.version)" as $$key | $$reviewed[0] | has($$key) | not))' obj/template-csharp.cdx.json > obj/unreviewed.cdx.json
-	jq -f .github/licenses.jq obj/unreviewed.cdx.json
+	jq -f .github/licenses.jq obj/template-csharp.cdx.json
+	set -o pipefail; $(call shipped,$(addsuffix obj/project.assets.json,$(programs))) obj/NOTICES
 
 lock:
 	dotnet restore --force-evaluate
@@ -63,5 +68,9 @@ sbom:
 	dotnet restore --locked-mode
 	dotnet CycloneDX $(wildcard *.slnx) --disable-package-restore --exclude-test-projects --spec-version 1.5 --output-format Json --output obj --filename sbom.json --set-name template-csharp --set-version "$$(dotnet msbuild Project.props -getProperty:Version)"
 	jq --slurpfile reviewed .github/licenses.json -f .github/sbom.jq obj/sbom.json > $(SBOM)
+
+notices:
+	$(MAKE) sbom SBOM=obj/template-csharp.cdx.json
+	set -o pipefail; $(call shipped,$(foreach program,$(programs),$(program)obj/project.assets.json $(or $(wildcard $(program)obj/Release/*/*/*.deps.json),$(error run make build first)))) NOTICES
 
 -include project.mk
