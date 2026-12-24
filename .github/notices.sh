@@ -52,7 +52,7 @@ while IFS=$'\t' read -r name version license source copyright; do
     echo "$sum" >> "$work/order"
   fi
   echo "$name $version ($license)" >> "$work/$sum.names"
-done
+done < <(tr -d '\r')
 
 if [ "$status" != 0 ]; then
   exit "$status"
