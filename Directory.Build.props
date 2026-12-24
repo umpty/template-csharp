@@ -34,6 +34,7 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <DebugType>embedded</DebugType>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <PublishDocumentationFiles>false</PublishDocumentationFiles>
     <IsPackable>false</IsPackable>
     <EnablePackageValidation>true</EnablePackageValidation>
