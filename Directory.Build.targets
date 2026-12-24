@@ -2,6 +2,49 @@
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
+  <UsingTask TaskName="FindUnsafe" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Symbols ParameterType="System.String" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.Collections" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Reflection" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="System.Threading" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var compiler = Assembly.Load("Microsoft.CodeAnalysis.CSharp");
+        var common = Assembly.Load("Microsoft.CodeAnalysis");
+        var options = compiler.GetType("Microsoft.CodeAnalysis.CSharp.CSharpParseOptions", true);
+        var parse = compiler.GetType("Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree", true).GetMethod("ParseText", new[] { typeof(string), options, typeof(string), typeof(Encoding), typeof(CancellationToken) });
+        var root = common.GetType("Microsoft.CodeAnalysis.SyntaxTree", true).GetMethod("GetRoot", new[] { typeof(CancellationToken) });
+        var tokens = common.GetType("Microsoft.CodeAnalysis.SyntaxNode", true).GetMethod("DescendantTokens", new[] { typeof(Func<,>).MakeGenericType(common.GetType("Microsoft.CodeAnalysis.SyntaxNode", true), typeof(bool)), typeof(bool) });
+        var token = common.GetType("Microsoft.CodeAnalysis.SyntaxToken", true);
+        var keyword = Convert.ToInt32(Enum.Parse(compiler.GetType("Microsoft.CodeAnalysis.CSharp.SyntaxKind", true), "UnsafeKeyword"));
+        var symbols = options.GetMethod("WithPreprocessorSymbols", new[] { typeof(IEnumerable<string>) }).Invoke(options.GetProperty("Default").GetValue(null), new object[] { (Symbols ?? "").Split(';', ',') });
+        foreach (var source in Sources)
+        {
+            var path = source.GetMetadata("FullPath");
+            var text = File.ReadAllText(path);
+            var tree = parse.Invoke(null, new object[] { text, symbols, path, null, CancellationToken.None });
+            foreach (var found in (IEnumerable)tokens.Invoke(root.Invoke(tree, new object[] { CancellationToken.None }), new object[] { null, false }))
+            {
+                if ((int)token.GetProperty("RawKind").GetValue(found) == keyword)
+                {
+                    var start = (int)token.GetProperty("SpanStart").GetValue(found);
+                    var line = text.LastIndexOf('\n', Math.Max(start - 1, 0));
+                    Log.LogError(null, null, null, path, text.Substring(0, start).Split('\n').Length, start - line, 0, 0, "unsafe is refused, AllowUnsafeBlocks is only there for the code that LibraryImport generates");
+                }
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="RefuseUnsafe" BeforeTargets="CoreCompile" Condition="'$(RefuseUnsafe)' == 'true'">
+    <FindUnsafe Sources="@(Compile)" Symbols="$(DefineConstants)" />
+  </Target>
   <Target Name="NamePublishedCommand" AfterTargets="Publish" Condition="'$(ToolCommandName)' != '' and '$(RuntimeIdentifier)' != ''">
     <PropertyGroup>
       <CommandExtension Condition="$(RuntimeIdentifier.StartsWith('win'))">.exe</CommandExtension>

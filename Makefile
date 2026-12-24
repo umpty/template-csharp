@@ -3,6 +3,7 @@ SHELL := bash
 DOTNET := $(or $(wildcard .dotnet/dotnet),dotnet)
 RUNTIMES ?= $(shell $(DOTNET) msbuild Project.props -getProperty:RuntimeIdentifiers | tr -d '\r' | tr ';' ' ')
 SBOM ?= dist/template-csharp.cdx.json
+settings := Nullable EnableNETAnalyzers AnalysisLevel EnforceCodeStyleInBuild CheckForOverflowUnderflow TreatWarningsAsErrors
 
 export DOTNET_CLI_TELEMETRY_OPTOUT := 1
 export DOTNET_NOLOGO := 1
@@ -35,9 +36,12 @@ fmt:
 
 lint:
 	git grep --untracked -nE -e '#[[:space:]]*(pragma[[:space:]]+warning|nullable)[[:space:]]+disable' --or \( -e 'SuppressMessage(Attribute)?[[:space:]]*\(' --and --not -e 'Justification[[:space:]]*=[[:space:]]*"[^"]' \) -- '*.cs'; test $$? -eq 1
-	git grep --untracked -niE -e 'NoWarn|(GlobalAnalyzer|Editor)ConfigFiles' --or \( -e 'WarningsNotAsErrors' --and --not -e '^[[:space:]]*<WarningsNotAsErrors>\$$\(WarningsNotAsErrors\);NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</WarningsNotAsErrors>[[:space:]]*$$' --and --not -e '^[[:space:]]*<MSBuildWarningsNotAsErrors>\$$\(MSBuildWarningsNotAsErrors\);NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</MSBuildWarningsNotAsErrors>[[:space:]]*$$' \) --or \( -e 'TreatWarningsAsErrors' --and --not -e '^[[:space:]]*<(MSBuild)?TreatWarningsAsErrors>true</(MSBuild)?TreatWarningsAsErrors>[[:space:]]*$$' \) -- '*.csproj' '*.props' '*.targets' '*.mk'; test $$? -eq 1
+	git grep --untracked -niE -e 'NoWarn|WarningLevel|CodeAnalysisRuleSet|(GlobalAnalyzer|Editor)ConfigFiles' --or \( -e 'WarningsNotAsErrors' --and --not -e '^[[:space:]]*<WarningsNotAsErrors>\$$\(WarningsNotAsErrors\);NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</WarningsNotAsErrors>[[:space:]]*$$' --and --not -e '^[[:space:]]*<MSBuildWarningsNotAsErrors>\$$\(MSBuildWarningsNotAsErrors\);NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</MSBuildWarningsNotAsErrors>[[:space:]]*$$' \) --or \( -e 'TreatWarningsAsErrors' --and --not -e '^[[:space:]]*<(MSBuild)?TreatWarningsAsErrors>true</(MSBuild)?TreatWarningsAsErrors>[[:space:]]*$$' \) -- '*.csproj' '*.props' '*.targets' '*.mk'; test $$? -eq 1
 	git grep --untracked -niE -e '^[[:space:]]*root[[:space:]]*=' --or -e 'generated_code' --or -e ':[[:space:]]*(none|silent|suggestion|refactoring|hidden|info|default)[[:space:]]*$$' --or \( -e 'severity[[:space:]]*=' --and --not -e 'severity[[:space:]]*=[[:space:]]*(warning|error)[[:space:]]*$$' \) -- '*/.editorconfig' '*.globalconfig'; test $$? -eq 1
-	dotnet build --configuration Release -p:RestoreLockedMode=true
+	set -o pipefail; { echo Directory.Build.props; git ls-files --cached --others --exclude-standard '*.csproj'; } | while IFS= read -r project; do \
+		found=$$(dotnet msbuild "$$project" -p:Configuration=Release $(addprefix -getProperty:,$(settings)) < /dev/null) && jq -c --arg project "$$project" '.Properties + {$$project}' <<< "$$found" || { echo "$$project: $$found" >&2; exit 1; }; \
+	done | jq -r -s '.[0] as $$set | [.[1:][] | . as $$found | $$set | del(.project) | to_entries[] | select(($$found[.key] | ascii_downcase) != (.value | ascii_downcase)) | "\($$found.project): \(.key) is \"\($$found[.key])\", has to be \"\(.value)\""] | if length > 0 then join("\n") + "\n" | halt_error(1) else empty end'
+	dotnet build --configuration Release -p:RestoreLockedMode=true -p:RefuseUnsafe=true
 	dotnet format --verify-no-changes --no-restore
 
 test:
