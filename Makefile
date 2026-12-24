@@ -6,7 +6,9 @@ SBOM ?= dist/template-csharp.cdx.json
 
 export DOTNET_CLI_TELEMETRY_OPTOUT := 1
 export DOTNET_NOLOGO := 1
+ifneq ($(OS),Windows_NT)
 export PWD := $(CURDIR)
+endif
 
 ifneq ($(wildcard .dotnet/dotnet),)
 export DOTNET_ROOT := $(CURDIR)/.dotnet
@@ -15,7 +17,7 @@ endif
 
 projects := $(wildcard src/*/*.csproj)
 programs = $(foreach project,$(projects),$(if $(findstring Exe,$(shell $(DOTNET) msbuild $(project) -getProperty:OutputType)),$(dir $(project))))
-packages = $$(dotnet nuget locals global-packages --list | sed 's/^[^:]*: //; s/\r$$//')
+packages = $$(dotnet nuget locals global-packages --list | sed 's/^[^:]*: //; s/\r$$//; s|\\|/|g')
 shipped = $(if $(1),jq -n -r --slurpfile sbom obj/template-csharp.cdx.json --arg root "$(packages)" -f .github/notices.jq $(1),true) | .github/notices.sh
 
 .PHONY: check setup fmt lint test audit lock build sbom notices
