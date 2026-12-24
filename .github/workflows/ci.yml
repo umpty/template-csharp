@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   repo:
-    uses: umpty/.github/.github/workflows/repo.yml@main
+    uses: umpty/.github/.github/workflows/repo.yml@fewer-macs
   check:
     if: ${{ !cancelled() }}
     needs: repo
