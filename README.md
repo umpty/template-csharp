@@ -4,6 +4,8 @@
 
 Starting point for umpty C# projects.
 
+The template itself is not published on NuGet.
+
 ## Install and update
 
 Linux and macOS:
