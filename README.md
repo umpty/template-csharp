@@ -4,7 +4,7 @@
 
 Starting point for umpty C# projects.
 
-The template itself is not published on NuGet.
+The template itself is not published on NuGet or Homebrew.
 
 ## Install and update
 
