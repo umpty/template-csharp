@@ -34,6 +34,9 @@ fmt:
 	dotnet format --no-restore --exclude-diagnostics CA2007
 
 lint:
+	git grep --untracked -nE -e '#[[:space:]]*(pragma[[:space:]]+warning|nullable)[[:space:]]+disable' --or \( -e 'SuppressMessage(Attribute)?[[:space:]]*\(' --and --not -e 'Justification[[:space:]]*=[[:space:]]*"[^"]' \) -- '*.cs'; test $$? -eq 1
+	git grep --untracked -niE -e 'NoWarn|(GlobalAnalyzer|Editor)ConfigFiles' --or \( -e 'WarningsNotAsErrors' --and --not -e '^[[:space:]]*<WarningsNotAsErrors>\$$\(WarningsNotAsErrors\);NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</WarningsNotAsErrors>[[:space:]]*$$' --and --not -e '^[[:space:]]*<MSBuildWarningsNotAsErrors>\$$\(MSBuildWarningsNotAsErrors\);NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</MSBuildWarningsNotAsErrors>[[:space:]]*$$' \) --or \( -e 'TreatWarningsAsErrors' --and --not -e '^[[:space:]]*<(MSBuild)?TreatWarningsAsErrors>true</(MSBuild)?TreatWarningsAsErrors>[[:space:]]*$$' \) -- '*.csproj' '*.props' '*.targets' '*.mk'; test $$? -eq 1
+	git grep --untracked -niE -e '^[[:space:]]*root[[:space:]]*=' --or -e 'generated_code' --or -e ':[[:space:]]*(none|silent|suggestion|refactoring|hidden|info|default)[[:space:]]*$$' --or \( -e 'severity[[:space:]]*=' --and --not -e 'severity[[:space:]]*=[[:space:]]*(warning|error)[[:space:]]*$$' \) -- '*/.editorconfig' '*.globalconfig'; test $$? -eq 1
 	dotnet build --configuration Release -p:RestoreLockedMode=true
 	dotnet format --verify-no-changes --no-restore
 
