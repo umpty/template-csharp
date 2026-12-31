@@ -4,12 +4,16 @@
   "tools": {
     "cyclonedx": {
       "version": "6.3.2",
-      "commands": ["dotnet-CycloneDX"],
+      "commands": [
+        "dotnet-CycloneDX"
+      ],
       "rollForward": true
     },
     "dotnet-reportgenerator-globaltool": {
-      "version": "5.6.3",
-      "commands": ["reportgenerator"],
+      "version": "5.6.4",
+      "commands": [
+        "reportgenerator"
+      ],
       "rollForward": true
     }
   }
